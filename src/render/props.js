@@ -1,4 +1,4 @@
-// Trackside props: trees, houses, shrines, grass, cats.
+// Trackside props: trees (persimmons too), houses, shrines, grass, cats, rabbits and tanuki.
 import { hash } from '../route.js';
 import { stats } from '../debug.js';
 import { ctx, mix, rgb } from './canvas.js';
@@ -89,13 +89,46 @@ function hydrangea(b, s, k) {
     ctx.beginPath(); ctx.arc(b.x + (i - 2) * 0.45 * s, b.y - (0.9 + 0.35 * hash(k + i)) * s, 0.38 * s, 0, 7); ctx.fill();
   }
 }
+// Persimmon (kaki) tree: a crooked trunk, open branches, few leaves and lots of orange fruit.
+function persimmon(b, s, k, now, leaves = true) {
+  stats.trees++; stats.persimmonsDrawn++;
+  const sway = Math.sin(now * 1.0 + k * 33) * 0.08 * s, dir = light.sunX < 0.5 ? -1 : 1;
+  const cx = b.x + sway, cy = b.y - 4.2 * s, R = 2.6 * s;
+  ctx.strokeStyle = rgb(lit('#4e3828')); ctx.lineWidth = Math.max(1, 0.38 * s); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.quadraticCurveTo(b.x + 0.5 * s, b.y - 1.8 * s, b.x - 0.1 * s, b.y - 2.6 * s); ctx.stroke();
+  ctx.lineWidth = Math.max(1, 0.16 * s); ctx.beginPath();
+  const fx0 = b.x - 0.1 * s, fy0 = b.y - 2.6 * s, ends = [];
+  for (let i = 0; i < 5; i++) {
+    const a = -2.6 + i * 0.55 + (hash(k * 7 + i) - 0.5) * 0.3, L = (2 + hash(k + i) * 0.8) * s;
+    const ex = cx + Math.cos(a) * L, ey = fy0 + Math.sin(a) * L; ends.push([ex, ey]);
+    ctx.moveTo(fx0, fy0); ctx.quadraticCurveTo(b.x + Math.cos(a) * L * 0.4, fy0 + Math.sin(a) * L * 0.7, ex, ey);
+  }
+  ctx.stroke(); ctx.lineCap = 'butt';
+  if (leaves) {
+    ctx.fillStyle = rgb(lit('#5f7a3a'), 0.85); blob(cx, cy, R, k * 10, 7);
+    ctx.fillStyle = rgb(mix(lit('#c99a3a'), light.sun, 0.25 * light.warm), 0.8); blob(cx + dir * R * 0.2, cy - R * 0.2, R * 0.6, k * 10 + 2, 5);
+  }
+  for (let i = 0; i < 14; i++) { // the fruit, with a sunlit glint
+    let fx, fy;
+    const fr = Math.max(1, 0.26 * s);
+    if (leaves) { const a = hash(k * 13 + i) * 6.283, r = Math.sqrt(hash(k * 17 + i)) * R * 0.95; fx = cx + Math.cos(a) * r; fy = cy + Math.sin(a) * r * 0.75; }
+    else { const [ex, ey] = ends[i % 5], u = 0.45 + 0.55 * hash(k * 17 + i); fx = fx0 + (ex - fx0) * u; fy = fy0 + (ey - fy0) * u + fr; } // hanging off the bare branches
+    ctx.fillStyle = rgb(lit('#e8701e')); ctx.beginPath(); ctx.arc(fx, fy, fr, 0, 7); ctx.fill();
+    if (s > 6) { ctx.fillStyle = rgb(lit('#ffb45a')); ctx.beginPath(); ctx.arc(fx + dir * fr * 0.35, fy - fr * 0.35, fr * 0.35, 0, 7); ctx.fill(); }
+  }
+}
 const LEAF = { town: ['#3c7444', '#579a52', '#a2cc72'], temple: ['#2c5e35', '#3f7f45', '#7fb860'], maple: ['#a8402e', '#d0603a', '#f0a050'], paddies: ['#3f7a3a', '#5a9a48', '#9cc86a'], forest: ['#2c5e35', '#3f7f45', '#7fb860'], seaside: ['#3c7444', '#579a52', '#a2cc72'] };
+// About 1 in 3 broadleaf trees inland is a bare winter persimmon hung with fruit (1 in 8 on the
+// open coast, where the green trees mark the land side against the sea).
+let kakiShare = 0.35;
+const leafy = (b, s, k, now, ...rest) => (hash(k * 31 + 3) < kakiShare ? persimmon(b, s, k, now, false) : roundTree(b, s, k, now, ...rest));
 function drawProp(name, b, k, now, side) {
   const s = b.s;
+  kakiShare = name === 'seaside' ? 0.12 : 0.35;
   if (name === 'town') {
     if (k < 0.4) house(b, s, k, now, ['#5a6270', '#c0504a', '#3f6fa0', '#6a5a4a'][Math.floor(k * 23) % 4], '#f4efe4', 5 + k * 4, 3 + (k < 0.2 ? 2 : 0), k < 0.1, side);
     else if (k < 0.48) pine(b, s, k, now);
-    else roundTree(b, s, k, now, LEAF.town, 1.6, 1.8 + k * 1.5);
+    else leafy(b, s, k, now, LEAF.town, 1.6, 1.8 + k * 1.5);
   } else if (name === 'pines') {
     if (k < 0.05) house(b, s, k, now, '#5a6270', '#f4efe4', 6, 3, true, side);
     else pine(b, s, k, now);
@@ -103,15 +136,15 @@ function drawProp(name, b, k, now, side) {
     if (k < 0.08) torii(b, s);
     else if (k < 0.2) cedar(b, s, k, now);
     else if (k < 0.32) hydrangea(b, s, k);
-    else roundTree(b, s, k, now, k < 0.42 ? LEAF.maple : LEAF.temple, 2.4, 3 + k * 2);
+    else leafy(b, s, k, now, k < 0.42 ? LEAF.maple : LEAF.temple, 2.4, 3 + k * 2);
   } else if (name === 'paddies') {
     if (k < 0.08 || (k > 0.3 && k < 0.36)) house(b, s, k, now, k < 0.08 ? '#7a6a4a' : '#56677a', '#f1e8d4', 6, 3, true, side);
-    else roundTree(b, s, k, now, LEAF.paddies, 1.8 + k * 2, 2 + k * 2);
+    else leafy(b, s, k, now, LEAF.paddies, 1.8 + k * 2, 2 + k * 2);
   } else if (name === 'forest') {
     if (k < 0.15 || (k > 0.3 && k < 0.42)) cedar(b, s, k, now);
-    else roundTree(b, s, k, now, LEAF.forest, 2.6, 3.4 + k * 2);
+    else leafy(b, s, k, now, LEAF.forest, 2.6, 3.4 + k * 2);
   } else if (k < 0.16) house(b, s, k, now, ['#c0504a', '#3f6fa0', '#d08a3a'][Math.floor(k * 18) % 3], '#f6f2ea', 5, 3, k < 0.06, side);
-  else roundTree(b, s, k, now, LEAF.seaside, 1.6, 2 + k * 1.5);
+  else leafy(b, s, k, now, LEAF.seaside, 1.6, 2 + k * 1.5);
 }
 
 // Swaying grass tufts and wildflowers beside the track.
@@ -173,4 +206,54 @@ function drawCat(c, p) {
   }
 }
 
-export { blob, drawProp, FLOWERS, drawTuft, drawCat };
+// Rabbits (sitting or hopping) and round tanuki in Santa hats.
+function santaHat(x, y, r, f, t) {
+  const tip = Math.sin(t * 1.5) * 0.15 * r;
+  ctx.fillStyle = '#d23a32'; ctx.beginPath();
+  ctx.moveTo(x - r, y); ctx.quadraticCurveTo(x - 0.3 * r, y - 1.4 * r, x + f * 1.1 * r + tip, y - 1.2 * r); ctx.quadraticCurveTo(x + 0.4 * r, y - 0.8 * r, x + r, y); ctx.fill();
+  ctx.fillStyle = '#fbf7ee';
+  ctx.fillRect(x - 1.1 * r, y - 0.2 * r, 2.2 * r, 0.32 * r);
+  ctx.beginPath(); ctx.arc(x + f * 1.1 * r + tip, y - 1.2 * r, 0.24 * r, 0, 7); ctx.fill();
+}
+function drawCritter(c, p) {
+  const s = p.s * 1.4;
+  if (s < 1.2) return;
+  stats.crittersDrawn++; stats[c.kind === 'rabbit' ? 'rabbitsDrawn' : 'tanukiDrawn']++;
+  const t = performance.now() / 1000 + c.ph, f = c.face;
+  ctx.fillStyle = 'rgba(40,60,30,.25)';
+  ctx.beginPath(); ctx.ellipse(p.x, p.y, (c.kind === 'tanuki' ? 0.34 : 0.22) * s, 0.05 * s, 0, 0, 7); ctx.fill();
+  if (c.kind === 'rabbit') {
+    const [body, inner] = c.col.map((x) => rgb(lit(x)));
+    const hop = c.hop ? Math.max(0, Math.sin(t * 5)) * 0.18 * s : 0, x = p.x, y = p.y - hop;
+    ctx.fillStyle = body;
+    ctx.beginPath(); ctx.ellipse(x, y - 0.15 * s, 0.2 * s, 0.15 * s, 0, 0, 7); ctx.fill(); // body
+    ctx.beginPath(); ctx.arc(x + f * 0.17 * s, y - 0.3 * s, 0.1 * s, 0, 7); ctx.fill(); // head
+    for (const e of [-0.03, 0.04]) { // long ears
+      ctx.beginPath(); ctx.ellipse(x + f * (0.13 + e) * s, y - 0.5 * s, 0.035 * s, 0.13 * s, f * (0.15 + e * 3), 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = inner;
+    ctx.beginPath(); ctx.ellipse(x + f * 0.17 * s, y - 0.5 * s, 0.015 * s, 0.09 * s, f * 0.27, 0, 7); ctx.fill();
+    ctx.fillStyle = rgb(lit('#fbf7ee'));
+    ctx.beginPath(); ctx.arc(x - f * 0.2 * s, y - 0.18 * s, 0.05 * s, 0, 7); ctx.fill(); // cotton tail
+    if (s > 25) { ctx.fillStyle = '#2a1a14'; ctx.beginPath(); ctx.arc(x + f * 0.21 * s, y - 0.32 * s, 0.018 * s, 0, 7); ctx.fill(); }
+  } else {
+    const x = p.x, y = p.y, wob = Math.sin(t * 2) * 0.01 * s;
+    ctx.fillStyle = rgb(lit('#3a2e26')); // dark legs and bushy tail
+    ctx.fillRect(x - 0.2 * s, y - 0.12 * s, 0.08 * s, 0.12 * s); ctx.fillRect(x + 0.12 * s, y - 0.12 * s, 0.08 * s, 0.12 * s);
+    ctx.beginPath(); ctx.ellipse(x - f * 0.3 * s, y - 0.16 * s, 0.14 * s, 0.08 * s, -f * 0.5 + Math.sin(t * 2.5) * 0.15, 0, 7); ctx.fill();
+    ctx.fillStyle = rgb(lit('#8a7058')); // round body
+    ctx.beginPath(); ctx.ellipse(x, y - 0.24 * s + wob, 0.27 * s, 0.2 * s, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = rgb(lit('#b89a78'));
+    ctx.beginPath(); ctx.ellipse(x + f * 0.04 * s, y - 0.32 * s + wob, 0.16 * s, 0.09 * s, 0, 0, 7); ctx.fill();
+    const hx = x + f * 0.24 * s, hy = y - 0.42 * s + wob;
+    ctx.fillStyle = rgb(lit('#9a8066')); ctx.beginPath(); ctx.arc(hx, hy, 0.13 * s, 0, 7); ctx.fill(); // head
+    ctx.fillStyle = rgb(lit('#e8dcc8')); ctx.beginPath(); ctx.ellipse(hx + f * 0.06 * s, hy + 0.04 * s, 0.07 * s, 0.05 * s, 0, 0, 7); ctx.fill(); // pale muzzle
+    ctx.fillStyle = rgb(lit('#2e241e')); // the dark eye mask
+    ctx.beginPath(); ctx.ellipse(hx - f * 0.01 * s, hy - 0.005 * s, 0.05 * s, 0.035 * s, 0, 0, 7); ctx.ellipse(hx + f * 0.08 * s, hy - 0.005 * s, 0.035 * s, 0.03 * s, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(hx + f * 0.13 * s, hy + 0.03 * s, 0.02 * s, 0, 7); ctx.fill(); // nose
+    santaHat(hx - f * 0.01 * s, hy - 0.09 * s, 0.11 * s, -f, t);
+    if (s > 25) { ctx.fillStyle = '#f4e6c0'; ctx.beginPath(); ctx.arc(hx + f * 0.08 * s, hy - 0.01 * s, 0.01 * s, 0, 7); ctx.fill(); }
+  }
+}
+
+export { blob, drawProp, FLOWERS, drawTuft, drawCat, drawCritter, persimmon };

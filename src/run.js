@@ -1,5 +1,5 @@
 // The run: game state `g`, weather, departures, judging stops, and the per-step update.
-import { STATIONS, useLimits, stopsAt, CAT_BONUS, limitAt, gradeAt, catsBetween } from './route.js';
+import { STATIONS, useLimits, stopsAt, CAT_BONUS, limitAt, gradeAt, catsBetween, crittersBetween } from './route.js';
 import { B_MAX, EB, accel } from './physics.js';
 import { save, rankOf } from './save.js';
 
@@ -116,7 +116,7 @@ function update(dt) {
   if (g.v === 0 && g.lever <= 0) g.v = 0;
   const before = g.pos;
   g.pos += g.v * dt;
-  g.cats += catsBetween(before, g.pos).length;
+  g.cats += catsBetween(before, g.pos).length + crittersBetween(before, g.pos).length; // cats, rabbits and tanuki all count
   const wx = weatherAt(g.pos);
   if (g.wxSaid === 0 && wx.amt > 0.05) { g.wxSaid = 1; flash(wx.kind === 'rain' ? 'Rain is moving in' : 'Snow is starting to fall', 2.5); }
   if (g.wxSaid === 1 && wx.amt === 0 && g.pos > g.wx.to) { g.wxSaid = 2; flash('The sky is clearing', 2); }

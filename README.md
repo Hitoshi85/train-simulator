@@ -33,10 +33,11 @@ stop with the front of the train on the yellow **STOP** mark, and arrive on time
 Each stop scores up to 1000 for accuracy (+500 for a perfect stop under 30 cm), up to 500 for punctuality,
 +200 for a smooth stop on B1–B2, minus overspeed penalties. Overrunning the mark by 30 m scores nothing.
 
-### Cats and scenery
+### Animals and scenery
 
-Lots of cats sit and stroll beside the track and wait on the platforms. Every cat you pass counts toward
-**Cats spotted** (top left) and is worth +2 points at the next station.
+Lots of cats sit and stroll beside the track and wait on the platforms, joined by hopping rabbits and
+round tanuki in Santa hats. Every animal you pass counts toward **Animals spotted** (top left) and is
+worth +2 points at the next station. Bare winter persimmon trees hung with orange fruit line the way.
 Every 10 seconds the scenery fades to a random new scene: Snowy Peaks, Red-Rock Canyon or Coastal Cliffs.
 
 ## Development

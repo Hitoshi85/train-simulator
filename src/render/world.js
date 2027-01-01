@@ -1,12 +1,12 @@
 // Draws one camera view of the world: track, objects, platforms, our train.
-import { STATIONS, GRADES, LIMITS, stopsAt, TRAIN_LEN, curvature, hash, catsBetween } from '../route.js';
+import { STATIONS, GRADES, LIMITS, stopsAt, TRAIN_LEN, curvature, hash, catsBetween, crittersBetween } from '../route.js';
 import { stats } from '../debug.js';
 import { g, weatherAt } from '../run.js';
 import { ctx, W, VIEW_H, HORIZON, FOCAL, offCache, cam, setCam, zOf, span, project, mix, rgb } from './canvas.js';
 import { lightAt, weatherLight, light, setLight, lit } from './light.js';
 import { drawSky } from './sky.js';
 import { scene, quadAt, drawLand } from './land.js';
-import { drawProp, FLOWERS, drawTuft, drawCat } from './props.js';
+import { drawProp, FLOWERS, drawTuft, drawCat, drawCritter } from './props.js';
 import { drawBirds, drawPetals, drawFirefly, drawWash, glows, glow, drawNightLights, drawPrecip } from './effects.js';
 
 const onPlatform = (s) => STATIONS.some((S) => s > S.pos - 165 && s < S.pos + 35);
@@ -92,6 +92,7 @@ function drawWorld(view) {
     }
   }
   { const [lo, hi] = span(120); for (const c of catsBetween(lo, hi)) objs.push({ z: zOf(c.s), t: 'cat', c }); }
+  { const [lo, hi] = span(120); for (const c of crittersBetween(lo, hi)) objs.push({ z: zOf(c.s), t: 'critter', c }); }
   for (let i = 1; i < GRADES.length; i++) { const z = zOf(GRADES[i].at); if (z > 0 && z < ZMAX) objs.push({ z, t: 'grade', pm: GRADES[i].pm }); }
   for (const Lm of LIMITS) { const z = zOf(Lm.at - 150); if (z > 0 && z < ZMAX) objs.push({ z, t: 'limit', lim: Lm.lim }); }
   for (let i = 0; i < STATIONS.length; i++) {
@@ -123,6 +124,8 @@ function drawWorld(view) {
       drawFirefly(project(o.x, o.y, o.z), o.k, now);
     } else if (o.t === 'cat') {
       drawCat(o.c, project(o.c.x, o.c.y, o.z));
+    } else if (o.t === 'critter') {
+      drawCritter(o.c, project(o.c.x, o.c.y, o.z));
     } else if (o.t === 'limit') {
       const b = project(2.4, 0, o.z), t = project(2.4, 3, o.z), s = b.s;
       ctx.strokeStyle = wood; ctx.lineWidth = Math.max(1, 0.1 * s);
