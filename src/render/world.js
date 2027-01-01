@@ -6,7 +6,7 @@ import { ctx, W, VIEW_H, HORIZON, FOCAL, offCache, cam, setCam, zOf, span, proje
 import { lightAt, weatherLight, light, setLight, lit } from './light.js';
 import { drawSky } from './sky.js';
 import { scene, quadAt, drawLand } from './land.js';
-import { drawProp, FLOWERS, drawTuft, drawCat, drawCritter } from './props.js';
+import { drawProp, FLOWERS, drawTuft, drawCat, drawCritter, persimmon } from './props.js';
 import { drawBirds, drawPetals, drawFirefly, drawWash, glows, glow, drawNightLights, drawPrecip } from './effects.js';
 
 const onPlatform = (s) => STATIONS.some((S) => s > S.pos - 165 && s < S.pos + 35);
@@ -65,6 +65,16 @@ function drawWorld(view) {
       objs.push({ z: zOf(s), t: 'prop', x, k: h, sc: scene.cur, a: scene.blend });
     }
   }
+  { // persimmon trees close to the line in every scene, on the land side by the sea (Hitoshi: "frequently")
+    const [lo, hi] = span(300), coast = scene.cur === 'seaside' || scene.cur === 'pines';
+    for (let s = Math.ceil(lo / 19) * 19 + 11; s < hi; s += 19) {
+      const h = hash(s * 2.3 + 0.7);
+      if (h > 0.6) continue;
+      const side = coast || h < 0.3 ? -1 : 1, x = side * (5.5 + hash(s + 1.9) * 6);
+      if (side < 0 && onPlatform(s)) continue;
+      objs.push({ z: zOf(s), t: 'kaki', x, k: h });
+    }
+  }
   for (const [sc, a] of [[scene.prev, 1 - scene.blend], [scene.cur, scene.blend]]) { // towns: a row of houses close to the line
     if (sc !== 'town' || a <= 0.01) continue;
     const [lo, hi] = span(260);
@@ -118,6 +128,8 @@ function drawWorld(view) {
     } else if (o.t === 'prop') {
       if (o.a <= 0.01 || (o.sc === 'seaside' && o.x > 9)) continue;
       ctx.globalAlpha = o.a; drawProp(o.sc, project(o.x, 0, o.z), o.k, now, Math.sign(o.x)); ctx.globalAlpha = 1;
+    } else if (o.t === 'kaki') {
+      persimmon(project(o.x, 0, o.z), project(o.x, 0, o.z).s, o.k, now, false);
     } else if (o.t === 'tuft') {
       drawTuft(project(o.x, 0, o.z), o.k, now);
     } else if (o.t === 'fly') {

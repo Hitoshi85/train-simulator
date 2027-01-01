@@ -110,7 +110,7 @@ function persimmon(b, s, k, now, leaves = true) {
   }
   for (let i = 0; i < 14; i++) { // the fruit, with a sunlit glint
     let fx, fy;
-    const fr = Math.max(1, 0.26 * s);
+    const fr = Math.max(1.5, 0.32 * s);
     if (leaves) { const a = hash(k * 13 + i) * 6.283, r = Math.sqrt(hash(k * 17 + i)) * R * 0.95; fx = cx + Math.cos(a) * r; fy = cy + Math.sin(a) * r * 0.75; }
     else { const [ex, ey] = ends[i % 5], u = 0.45 + 0.55 * hash(k * 17 + i); fx = fx0 + (ex - fx0) * u; fy = fy0 + (ey - fy0) * u + fr; } // hanging off the bare branches
     ctx.fillStyle = rgb(lit('#e8701e')); ctx.beginPath(); ctx.arc(fx, fy, fr, 0, 7); ctx.fill();
