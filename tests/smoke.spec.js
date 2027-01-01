@@ -251,6 +251,33 @@ test('cats render beside the track and on platforms', async ({ page }) => {
   expect(r.drawn).toBeGreaterThan(0);
 });
 
+test('rabbits, Santa-hat tanuki and persimmon trees line the track, and animals count toward the score', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const T = window.__train;
+    T.paused = true;
+    T.act('enter');
+    const kinds = { rabbit: 0, tanuki: 0 };
+    for (const c of T.crittersBetween(0, T.STATIONS[T.STATIONS.length - 1].pos)) kinds[c.kind]++;
+    const onPlatform = T.STATIONS.some((S) => T.crittersBetween(S.pos - 150, S.pos + 20).length > 0);
+    const s0 = { ...T.stats };
+    for (const pos of [600, 1100, 2300, 3400]) { T.state.pos = pos; T.render(); }
+    const drawn = (k) => T.stats[k] - s0[k];
+    T.state.pos = 200; T.state.cats = 0; T.state.v = 20; T.state.lever = 0;
+    for (let i = 0; i < 100; i++) T.step(0.05);
+    const end = T.state.pos, cats = T.catsBetween(200, end).length, critters = T.crittersBetween(200, end).length;
+    return { kinds, onPlatform, rabbits: drawn('rabbitsDrawn'), tanuki: drawn('tanukiDrawn'), persimmons: drawn('persimmonsDrawn'), trees: drawn('trees'), cats, critters, counted: T.state.cats };
+  });
+  expect(r.kinds.rabbit).toBeGreaterThan(150); // frequent: hundreds along the line
+  expect(r.kinds.tanuki).toBeGreaterThan(100);
+  expect(r.onPlatform).toBe(false); // they keep off the platforms
+  expect(r.rabbits).toBeGreaterThan(0);
+  expect(r.tanuki).toBeGreaterThan(0);
+  expect(r.persimmons).toBeGreaterThan(0);
+  expect(r.persimmons / r.trees).toBeGreaterThan(0.1);
+  expect(r.critters).toBeGreaterThan(0);
+  expect(r.counted).toBe(r.cats + r.critters); // Animals spotted: cats, rabbits and tanuki all count
+});
+
 test('scenery follows the real towns along the line', async ({ page }) => {
   const r = await page.evaluate(() => {
     const T = window.__train;

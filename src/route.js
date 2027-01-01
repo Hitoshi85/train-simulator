@@ -1,4 +1,4 @@
-// Route data: stations, speed limits, gradients, the curve, and where the cats sit.
+// Route data: stations, speed limits, gradients, the curve, and where the cats, rabbits and tanuki sit.
 
 // ---------- Route ----------
 // Based on a real seaside line in Japan, Fujisawa to Kamakura by way of Enoshima (9 of its stops;
@@ -93,12 +93,12 @@ function catsBetween(a, b) {
 }
 
 // ---------- Rabbits and tanuki (Santa hats on the tanuki) ----------
-const CRITTER_STEP = 6;
+const CRITTER_STEP = 3;
 const RABBIT_COLORS = [['#f4f1ea', '#e9b8b8'], ['#a07a58', '#d8c0a8'], ['#9a9590', '#d6cfc8']];
 function critterAt(s) {
   const h = hash(s * 2.11 + 0.57);
-  if (h > 0.45) return null;
-  const kind = h < 0.27 ? 'rabbit' : 'tanuki', side = hash(s + 4.4) < 0.5 ? -1 : 1;
+  if (h > 0.5) return null;
+  const kind = h < 0.28 ? 'rabbit' : 'tanuki', side = hash(s + 4.4) < 0.5 ? -1 : 1;
   if (STATIONS.some((S) => s > S.pos - 170 && s < S.pos + 40)) return null; // not on platforms
   return { s, kind, x: side * (2.8 + hash(s + 6.2) * 7), y: 0, col: RABBIT_COLORS[Math.floor(hash(s + 8.8) * RABBIT_COLORS.length)], face: hash(s + 3.9) < 0.5 ? -1 : 1, ph: hash(s + 2.2) * 6, hop: hash(s + 5.5) < 0.5 };
 }

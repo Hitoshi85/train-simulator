@@ -1,4 +1,4 @@
-// Trackside props: trees, houses, shrines, grass, cats.
+// Trackside props: trees (persimmons too), houses, shrines, grass, cats, rabbits and tanuki.
 import { hash } from '../route.js';
 import { stats } from '../debug.js';
 import { ctx, mix, rgb } from './canvas.js';
@@ -91,7 +91,7 @@ function hydrangea(b, s, k) {
 }
 // Persimmon (kaki) tree: a crooked trunk, open branches, few leaves and lots of orange fruit.
 function persimmon(b, s, k, now, leaves = true) {
-  stats.trees++;
+  stats.trees++; stats.persimmonsDrawn++;
   const sway = Math.sin(now * 1.0 + k * 33) * 0.08 * s, dir = light.sunX < 0.5 ? -1 : 1;
   const cx = b.x + sway, cy = b.y - 4.2 * s, R = 2.6 * s;
   ctx.strokeStyle = rgb(lit('#4e3828')); ctx.lineWidth = Math.max(1, 0.38 * s); ctx.lineCap = 'round';
@@ -118,13 +118,17 @@ function persimmon(b, s, k, now, leaves = true) {
   }
 }
 const LEAF = { town: ['#3c7444', '#579a52', '#a2cc72'], temple: ['#2c5e35', '#3f7f45', '#7fb860'], maple: ['#a8402e', '#d0603a', '#f0a050'], paddies: ['#3f7a3a', '#5a9a48', '#9cc86a'], forest: ['#2c5e35', '#3f7f45', '#7fb860'], seaside: ['#3c7444', '#579a52', '#a2cc72'] };
+// About 1 in 3 broadleaf trees inland is a bare winter persimmon hung with fruit (1 in 8 on the
+// open coast, where the green trees mark the land side against the sea).
+let kakiShare = 0.35;
+const leafy = (b, s, k, now, ...rest) => (hash(k * 31 + 3) < kakiShare ? persimmon(b, s, k, now, false) : roundTree(b, s, k, now, ...rest));
 function drawProp(name, b, k, now, side) {
   const s = b.s;
-  if (name !== 'pines' && hash(k * 31 + 3) < 0.22 && k >= 0.4) { persimmon(b, s, k, now); return; }
+  kakiShare = name === 'seaside' ? 0.12 : 0.35;
   if (name === 'town') {
     if (k < 0.4) house(b, s, k, now, ['#5a6270', '#c0504a', '#3f6fa0', '#6a5a4a'][Math.floor(k * 23) % 4], '#f4efe4', 5 + k * 4, 3 + (k < 0.2 ? 2 : 0), k < 0.1, side);
     else if (k < 0.48) pine(b, s, k, now);
-    else roundTree(b, s, k, now, LEAF.town, 1.6, 1.8 + k * 1.5);
+    else leafy(b, s, k, now, LEAF.town, 1.6, 1.8 + k * 1.5);
   } else if (name === 'pines') {
     if (k < 0.05) house(b, s, k, now, '#5a6270', '#f4efe4', 6, 3, true, side);
     else pine(b, s, k, now);
@@ -132,15 +136,15 @@ function drawProp(name, b, k, now, side) {
     if (k < 0.08) torii(b, s);
     else if (k < 0.2) cedar(b, s, k, now);
     else if (k < 0.32) hydrangea(b, s, k);
-    else roundTree(b, s, k, now, k < 0.42 ? LEAF.maple : LEAF.temple, 2.4, 3 + k * 2);
+    else leafy(b, s, k, now, k < 0.42 ? LEAF.maple : LEAF.temple, 2.4, 3 + k * 2);
   } else if (name === 'paddies') {
     if (k < 0.08 || (k > 0.3 && k < 0.36)) house(b, s, k, now, k < 0.08 ? '#7a6a4a' : '#56677a', '#f1e8d4', 6, 3, true, side);
-    else roundTree(b, s, k, now, LEAF.paddies, 1.8 + k * 2, 2 + k * 2);
+    else leafy(b, s, k, now, LEAF.paddies, 1.8 + k * 2, 2 + k * 2);
   } else if (name === 'forest') {
     if (k < 0.15 || (k > 0.3 && k < 0.42)) cedar(b, s, k, now);
-    else roundTree(b, s, k, now, LEAF.forest, 2.6, 3.4 + k * 2);
+    else leafy(b, s, k, now, LEAF.forest, 2.6, 3.4 + k * 2);
   } else if (k < 0.16) house(b, s, k, now, ['#c0504a', '#3f6fa0', '#d08a3a'][Math.floor(k * 18) % 3], '#f6f2ea', 5, 3, k < 0.06, side);
-  else roundTree(b, s, k, now, LEAF.seaside, 1.6, 2 + k * 1.5);
+  else leafy(b, s, k, now, LEAF.seaside, 1.6, 2 + k * 1.5);
 }
 
 // Swaying grass tufts and wildflowers beside the track.
@@ -214,7 +218,7 @@ function santaHat(x, y, r, f, t) {
 function drawCritter(c, p) {
   const s = p.s * 1.4;
   if (s < 1.2) return;
-  stats.crittersDrawn = (stats.crittersDrawn || 0) + 1;
+  stats.crittersDrawn++; stats[c.kind === 'rabbit' ? 'rabbitsDrawn' : 'tanukiDrawn']++;
   const t = performance.now() / 1000 + c.ph, f = c.face;
   ctx.fillStyle = 'rgba(40,60,30,.25)';
   ctx.beginPath(); ctx.ellipse(p.x, p.y, (c.kind === 'tanuki' ? 0.34 : 0.22) * s, 0.05 * s, 0, 0, 7); ctx.fill();

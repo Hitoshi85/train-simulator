@@ -2,7 +2,7 @@
 // Drive a seaside line based on real towns in Japan, respect speed limits, stop on the mark on time.
 // Entry module: the main loop and the test hook. The game itself lives in src/ (see CLAUDE.md for
 // which module owns what). Native ES modules, no build step.
-import { STATIONS, GRADES, LIMITS, limitAt, gradeAt, catsBetween, stopsAt, ROUTE } from './src/route.js';
+import { STATIONS, GRADES, LIMITS, limitAt, gradeAt, catsBetween, crittersBetween, stopsAt, ROUTE } from './src/route.js';
 import { accel } from './src/physics.js';
 import { save } from './src/save.js';
 import { stats, hook } from './src/debug.js';
@@ -42,7 +42,7 @@ function frame(now) {
 
 
 // Exposed for automated testing: set paused = true, then drive the game with step(dt) and render().
-Object.defineProperties(hook, Object.getOwnPropertyDescriptors({ get state() { return g; }, save, scene, stats, act, step, render, renderCam, setPaused, sound, STATIONS, get LIMITS() { return LIMITS; }, GRADES, accel, limitAt, gradeAt, catsBetween, lightAt, stopsAt, ROUTE, mapAt, weatherAt, feedbackUrl, COATS,
+Object.defineProperties(hook, Object.getOwnPropertyDescriptors({ get state() { return g; }, save, scene, stats, act, step, render, renderCam, setPaused, sound, STATIONS, get LIMITS() { return LIMITS; }, GRADES, accel, limitAt, gradeAt, catsBetween, crittersBetween, lightAt, stopsAt, ROUTE, mapAt, weatherAt, feedbackUrl, COATS,
   setWeather(kind, from = 0, to = 1e9) { g.wx = { kind, from, to }; }, // 'rain', 'snow' or 'clear' between two positions
   drawView(view) { drawWorld(view); }, // draw one camera's view full size (for screenshots and tests)
 }));

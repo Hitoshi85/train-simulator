@@ -36,7 +36,7 @@ function drawOverlay() {
   // cat counter + scene name
   ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(24, 22, 190, 46);
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#f2b8d0'; ctx.font = 'bold 18px sans-serif'; ctx.fillText('Cats spotted: ' + g.cats, 34, 37);
+  ctx.fillStyle = '#f2b8d0'; ctx.font = 'bold 18px sans-serif'; ctx.fillText('Animals spotted: ' + g.cats, 34, 37);
   ctx.fillStyle = '#ddd'; ctx.font = '12px sans-serif'; ctx.fillText(scene.name + ' · ' + light.phase + (light.wet > 0.3 ? ' · rain' : light.snowy > 0.3 ? ' · snow' : ''), 34, 57);
   if (g.msgT > 0 && g.msg) {
     ctx.globalAlpha = Math.min(1, g.msgT);
@@ -70,7 +70,7 @@ function drawOverlay() {
       `Time: ${Math.abs(r.diff).toFixed(1)} s ${r.diff > 0 ? 'late' : 'early'}  → ${r.timePts}`,
       r.smooth ? `Smooth stop bonus +${r.smooth}` : 'Tip: stop on B1–B3 for a smooth-stop bonus',
       r.pen ? { t: `Overspeed penalty -${r.pen}`, c: '#ff7b72' } : 'No overspeed. Nice!',
-      { t: `Cats spotted: ${r.cats}  → +${r.catPts}`, c: '#f2b8d0' },
+      { t: `Animals spotted: ${r.cats}  → +${r.catPts}`, c: '#f2b8d0' },
     ];
     lines.push({ t: `Stop total: ${r.total}   ·   Score: ${g.score}`, c: '#7ee787' });
     lines.push({ t: g.seg >= STATIONS.length - 1 ? 'Press Enter for final results' : 'Press Enter to depart', c: '#ffd33d' });
