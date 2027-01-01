@@ -262,10 +262,11 @@ test('rabbits, Santa-hat tanuki and persimmon trees line the track, and animals 
     const s0 = { ...T.stats };
     for (const pos of [600, 1100, 2300, 3400]) { T.state.pos = pos; T.render(); }
     const drawn = (k) => T.stats[k] - s0[k];
+    const early = [100, 500, 1000].map((pos) => { T.state.pos = pos; const n = T.stats.persimmonsDrawn; T.renderCam('cab'); return T.stats.persimmonsDrawn - n; });
     T.state.pos = 200; T.state.cats = 0; T.state.v = 20; T.state.lever = 0;
     for (let i = 0; i < 100; i++) T.step(0.05);
     const end = T.state.pos, cats = T.catsBetween(200, end).length, critters = T.crittersBetween(200, end).length;
-    return { kinds, onPlatform, rabbits: drawn('rabbitsDrawn'), tanuki: drawn('tanukiDrawn'), persimmons: drawn('persimmonsDrawn'), trees: drawn('trees'), cats, critters, counted: T.state.cats };
+    return { kinds, onPlatform, rabbits: drawn('rabbitsDrawn'), tanuki: drawn('tanukiDrawn'), persimmons: drawn('persimmonsDrawn'), trees: drawn('trees'), cats, critters, counted: T.state.cats, early };
   });
   expect(r.kinds.rabbit).toBeGreaterThan(150); // frequent: hundreds along the line
   expect(r.kinds.tanuki).toBeGreaterThan(100);
@@ -274,6 +275,7 @@ test('rabbits, Santa-hat tanuki and persimmon trees line the track, and animals 
   expect(r.tanuki).toBeGreaterThan(0);
   expect(r.persimmons).toBeGreaterThan(0);
   expect(r.persimmons / r.trees).toBeGreaterThan(0.1);
+  for (const n of r.early) expect(n, 'persimmons in view from the start of the line, town and coast too').toBeGreaterThanOrEqual(3);
   expect(r.critters).toBeGreaterThan(0);
   expect(r.counted).toBe(r.cats + r.critters); // Animals spotted: cats, rabbits and tanuki all count
 });
