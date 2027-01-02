@@ -1,4 +1,4 @@
-// Trackside props: trees (persimmons too), houses, shrines, grass, cats, rabbits and tanuki.
+// Trackside props: trees (persimmons too), houses, shrines, grass, cats, rabbits, tanuki and otters.
 import { hash } from '../route.js';
 import { stats } from '../debug.js';
 import { ctx, mix, rgb } from './canvas.js';
@@ -218,6 +218,7 @@ function santaHat(x, y, r, f, t) {
 function drawCritter(c, p) {
   const s = p.s * 1.4;
   if (s < 1.2) return;
+  if (c.kind === 'otter') return drawOtter(c, p, s);
   stats.crittersDrawn++; stats[c.kind === 'rabbit' ? 'rabbitsDrawn' : 'tanukiDrawn']++;
   const t = performance.now() / 1000 + c.ph, f = c.face;
   ctx.fillStyle = 'rgba(40,60,30,.25)';
@@ -253,6 +254,50 @@ function drawCritter(c, p) {
     ctx.beginPath(); ctx.arc(hx + f * 0.13 * s, hy + 0.03 * s, 0.02 * s, 0, 7); ctx.fill(); // nose
     santaHat(hx - f * 0.01 * s, hy - 0.09 * s, 0.11 * s, -f, t);
     if (s > 25) { ctx.fillStyle = '#f4e6c0'; ctx.beginPath(); ctx.arc(hx + f * 0.08 * s, hy - 0.01 * s, 0.01 * s, 0, 7); ctx.fill(); }
+  }
+}
+
+// Otters: standing up on the look-out, lying on their backs holding a pebble, or bounding along.
+function drawOtter(c, p, s) {
+  stats.crittersDrawn++; stats.ottersDrawn++;
+  const t = performance.now() / 1000 + c.ph, f = c.face, x = p.x, y = p.y;
+  const [fur, pale] = c.col.map((k) => rgb(lit(k)));
+  ctx.fillStyle = 'rgba(40,60,30,.25)';
+  ctx.beginPath(); ctx.ellipse(x, y, 0.3 * s, 0.05 * s, 0, 0, 7); ctx.fill();
+  let hx, hy;
+  if (c.pose === 'stand') { // upright, paws tucked, looking about
+    const look = Math.sin(t * 0.8) * 0.02 * s;
+    ctx.fillStyle = fur;
+    ctx.beginPath(); ctx.moveTo(x - f * 0.06 * s, y - 0.04 * s); ctx.quadraticCurveTo(x - f * 0.3 * s, y - 0.02 * s, x - f * 0.36 * s, y); ctx.lineTo(x - f * 0.05 * s, y); ctx.fill(); // tail
+    ctx.beginPath(); ctx.ellipse(x, y - 0.24 * s, 0.11 * s, 0.24 * s, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = pale; ctx.beginPath(); ctx.ellipse(x + f * 0.02 * s, y - 0.3 * s, 0.065 * s, 0.15 * s, 0, 0, 7); ctx.fill();
+    hx = x + look; hy = y - 0.52 * s;
+  } else if (c.pose === 'float') { // on its back, pebble on its tummy
+    const bob = Math.sin(t * 1.6) * 0.015 * s;
+    ctx.fillStyle = fur;
+    ctx.beginPath(); ctx.ellipse(x, y - 0.1 * s + bob, 0.3 * s, 0.09 * s, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x - f * 0.26 * s, y - 0.1 * s + bob); ctx.quadraticCurveTo(x - f * 0.45 * s, y - 0.12 * s, x - f * 0.5 * s, y - 0.06 * s); ctx.lineTo(x - f * 0.25 * s, y - 0.06 * s); ctx.fill();
+    ctx.fillStyle = pale; ctx.beginPath(); ctx.ellipse(x + f * 0.04 * s, y - 0.15 * s + bob, 0.18 * s, 0.05 * s, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = rgb(lit('#9aa0a6')); ctx.beginPath(); ctx.ellipse(x + f * 0.04 * s, y - 0.21 * s + bob, 0.05 * s, 0.035 * s, 0, 0, 7); ctx.fill(); // pebble
+    ctx.fillStyle = fur; for (const e of [-0.03, 0.09]) { ctx.beginPath(); ctx.arc(x + f * e * s, y - 0.2 * s + bob, 0.025 * s, 0, 7); ctx.fill(); } // paws
+    hx = x + f * 0.3 * s; hy = y - 0.15 * s + bob;
+  } else { // bounding along, back arched
+    const arch = Math.max(0, Math.sin(t * 4)) * 0.06 * s;
+    ctx.fillStyle = fur;
+    ctx.beginPath(); ctx.moveTo(x - f * 0.2 * s, y - 0.1 * s); ctx.quadraticCurveTo(x - f * 0.42 * s, y - 0.08 * s, x - f * 0.5 * s, y - 0.02 * s); ctx.lineTo(x - f * 0.18 * s, y - 0.04 * s); ctx.fill(); // tail
+    ctx.beginPath(); ctx.ellipse(x, y - 0.12 * s - arch, 0.26 * s, 0.09 * s + arch * 0.5, 0, 0, 7); ctx.fill();
+    ctx.fillRect(x - 0.18 * s, y - 0.08 * s, 0.06 * s, 0.08 * s); ctx.fillRect(x + 0.12 * s, y - 0.08 * s, 0.06 * s, 0.08 * s);
+    hx = x + f * 0.26 * s; hy = y - 0.18 * s - arch * 0.5;
+  }
+  ctx.fillStyle = fur; ctx.beginPath(); ctx.arc(hx, hy, 0.09 * s, 0, 7); ctx.fill(); // head
+  for (const e of [-0.065, 0.065]) { ctx.beginPath(); ctx.arc(hx + e * s, hy - 0.07 * s, 0.025 * s, 0, 7); ctx.fill(); } // small round ears
+  ctx.fillStyle = pale; ctx.beginPath(); ctx.ellipse(hx + f * 0.03 * s, hy + 0.03 * s, 0.065 * s, 0.045 * s, 0, 0, 7); ctx.fill(); // pale muzzle
+  ctx.fillStyle = rgb(lit('#2a1a14')); ctx.beginPath(); ctx.arc(hx + f * 0.06 * s, hy + 0.015 * s, 0.018 * s, 0, 7); ctx.fill(); // nose
+  if (s > 25) {
+    ctx.beginPath(); ctx.arc(hx - f * 0.01 * s, hy - 0.02 * s, 0.013 * s, 0, 7); ctx.arc(hx + f * 0.045 * s, hy - 0.02 * s, 0.013 * s, 0, 7); ctx.fill(); // eyes
+    ctx.strokeStyle = 'rgba(250,245,235,.7)'; ctx.lineWidth = Math.max(0.6, 0.006 * s); ctx.beginPath(); // whiskers
+    for (const e of [-0.01, 0.02]) { ctx.moveTo(hx + f * 0.05 * s, hy + (0.035 + e) * s); ctx.lineTo(hx + f * 0.14 * s, hy + (0.03 + e * 2) * s); }
+    ctx.stroke();
   }
 }
 

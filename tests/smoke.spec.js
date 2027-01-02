@@ -256,7 +256,7 @@ test('rabbits, Santa-hat tanuki and persimmon trees line the track, and animals 
     const T = window.__train;
     T.paused = true;
     T.act('enter');
-    const kinds = { rabbit: 0, tanuki: 0 };
+    const kinds = { rabbit: 0, tanuki: 0, otter: 0 };
     for (const c of T.crittersBetween(0, T.STATIONS[T.STATIONS.length - 1].pos)) kinds[c.kind]++;
     const onPlatform = T.STATIONS.some((S) => T.crittersBetween(S.pos - 150, S.pos + 20).length > 0);
     const s0 = { ...T.stats };
@@ -278,6 +278,28 @@ test('rabbits, Santa-hat tanuki and persimmon trees line the track, and animals 
   for (const n of r.early) expect(n, 'persimmons in view from the start of the line, town and coast too').toBeGreaterThanOrEqual(3);
   expect(r.critters).toBeGreaterThan(0);
   expect(r.counted).toBe(r.cats + r.critters); // Animals spotted: cats, rabbits and tanuki all count
+});
+
+test('otters turn up very often all along the line, in every pose, and count as animals', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const T = window.__train;
+    T.paused = true;
+    T.act('enter');
+    const end = T.STATIONS[T.STATIONS.length - 1].pos, all = T.crittersBetween(0, end);
+    const otters = all.filter((c) => c.kind === 'otter'), others = all.length - otters.length;
+    const poses = new Set(otters.map((c) => c.pose));
+    const gaps = []; // every 300 m stretch has otters: town, coast and hills alike
+    for (let a = 0; a < end; a += 300) gaps.push(T.crittersBetween(a, a + 300).filter((c) => c.kind === 'otter').length);
+    const onPlatform = T.STATIONS.some((S) => T.crittersBetween(S.pos - 150, S.pos + 20).some((c) => c.kind === 'otter'));
+    const s0 = T.stats.ottersDrawn;
+    for (const pos of [300, 1500, 2800, 3900]) { T.state.pos = pos; T.render(); }
+    return { otters: otters.length, others, poses: poses.size, minPer300: Math.min(...gaps), onPlatform, drawn: T.stats.ottersDrawn - s0 };
+  });
+  expect(r.otters).toBeGreaterThan(r.others); // the most common animal beside the track
+  expect(r.poses).toBe(3);
+  expect(r.minPer300).toBeGreaterThan(0);
+  expect(r.onPlatform).toBe(false);
+  expect(r.drawn).toBeGreaterThan(0);
 });
 
 test('scenery follows the real towns along the line', async ({ page }) => {
