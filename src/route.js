@@ -1,4 +1,4 @@
-// Route data: stations, speed limits, gradients, the curve, and where the cats, rabbits and tanuki sit.
+// Route data: stations, speed limits, gradients, the curve, and where the cats, rabbits, tanuki and otters sit.
 
 // ---------- Route ----------
 // Based on a real seaside line in Japan, Fujisawa to Kamakura by way of Enoshima (9 of its stops;
@@ -102,9 +102,20 @@ function critterAt(s) {
   if (STATIONS.some((S) => s > S.pos - 170 && s < S.pos + 40)) return null; // not on platforms
   return { s, kind, x: side * (2.8 + hash(s + 6.2) * 7), y: 0, col: RABBIT_COLORS[Math.floor(hash(s + 8.8) * RABBIT_COLORS.length)], face: hash(s + 3.9) < 0.5 ? -1 : 1, ph: hash(s + 2.2) * 6, hop: hash(s + 5.5) < 0.5 };
 }
+// ---------- Otters (very frequent, in every zone) ----------
+const OTTER_STEP = 2;
+const OTTER_COLORS = [['#6b4a32', '#d9c2a0'], ['#5a3d2a', '#cdb494'], ['#7d5a3e', '#e4d2b4']];
+function otterAt(s) {
+  const h = hash(s * 3.07 + 0.83);
+  if (h > 0.6) return null;
+  if (STATIONS.some((S) => s > S.pos - 170 && s < S.pos + 40)) return null; // not on platforms
+  const side = hash(s + 1.9) < 0.5 ? -1 : 1, pose = h < 0.2 ? 'stand' : h < 0.38 ? 'float' : 'walk';
+  return { s, kind: 'otter', pose, x: side * (2.6 + hash(s + 4.7) * 7.5), y: 0, col: OTTER_COLORS[Math.floor(hash(s + 7.3) * OTTER_COLORS.length)], face: hash(s + 6.6) < 0.5 ? -1 : 1, ph: hash(s + 3.1) * 6 };
+}
 function crittersBetween(a, b) {
   const out = [];
   for (let s = Math.ceil(a / CRITTER_STEP) * CRITTER_STEP; s < b; s += CRITTER_STEP) { const c = critterAt(s); if (c) out.push(c); }
+  for (let s = Math.ceil((a - 1) / OTTER_STEP) * OTTER_STEP + 1; s < b; s += OTTER_STEP) { const c = otterAt(s); if (c) out.push(c); }
   return out;
 }
 

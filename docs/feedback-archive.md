@@ -96,3 +96,4 @@ Frozen copy of the table REQUIREMENTS.md kept before it pointed at merged PRs an
 | 2026-11-08 | The dev site keeps its own save, apart from prod (both share one web origin) | [#33](https://github.com/Hitoshi85/train-simulator/pull/33) |
 | 2026-11-09 | Softer, more realistic power and brake sounds: modern inverter whine following speed, gentle air brakes (R26) | [#38](https://github.com/Hitoshi85/train-simulator/pull/38) |
 | 2026-11-10 | Clarifying questions are batched: all of a feature's questions go out together in one message, each with 3 options and the recommendation first (W2, CLAUDE.md step 2). Closes #43 | [#50](https://github.com/Hitoshi85/train-simulator/pull/50) |
+| 2026-11-09 | New list: fast rollback of versions/releases; more realistic, less obnoxious acceleration/deceleration sounds; label screenshots with the PR; label threads with the PR. | Fast rollback built in #37 (W18); sounds and labels handled in other threads. |
