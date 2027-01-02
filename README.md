@@ -4,7 +4,7 @@
 
 <!-- play-links:start -->
 - **Prod** (prod-4, c164971): https://hitoshi85.github.io/train-simulator/
-- **Dev** (de5fffe): https://hitoshi85.github.io/train-simulator/dev/
+- **Dev** (62cf8c8): https://hitoshi85.github.io/train-simulator/dev/
 <!-- play-links:end -->
 
 Prod is the stable version and changes only on "Ship". Dev has every merged change and shows a
